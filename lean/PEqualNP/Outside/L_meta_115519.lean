@@ -31,16 +31,24 @@ lemma equalSeven {f g : (Fin 7 → Bool) → Bool}
   rw [vectorSeven x]
   exact h (x 0) (x 1) (x 2) (x 3) (x 4) (x 5) (x 6)
 
-theorem main : HasCircuitSize 7 (fun x : Fin 7 → Bool => table.testBit (tableIndex x)) 9 := by
+theorem main :
+    ∃ C : Circuit, FanInTwo C ∧ C.size ≤ 9 ∧
+      ∀ x : Fin 7 → Bool,
+        C.eval (List.ofFn x) = Nat.testBit 340282366920938458759381685141887778816 (tableIndex x) := by
   refine ⟨C, ?_, by decide, ?_⟩
   · intro g hg
     simp only [C, List.mem_cons, List.not_mem_nil, or_false] at hg
     rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp
-  · have eq : (fun x : Fin 7 → Bool => C.eval (List.ofFn x)) = (fun x : Fin 7 → Bool => table.testBit (tableIndex x)) :=
+  · have eq : (fun x : Fin 7 → Bool => C.eval (List.ofFn x)) = (fun x : Fin 7 → Bool => Nat.testBit 340282366920938458759381685141887778816 (tableIndex x)) :=
       equalSeven (by decide)
     exact congrFun eq
 
 end PEqualNP.Outside.L_meta_115519
 
-theorem PEqualNP.Outside.L_meta_115519 : PEqualNP.MetaComplexity.HasCircuitSize 7 (fun x : Fin 7 → Bool => (PEqualNP.Outside.L_meta_115519.table : ℕ).testBit (PEqualNP.MetaComplexity.tableIndex x)) 9 :=
+theorem PEqualNP.Outside.L_meta_115519 :
+    ∃ C : PEqualNP.CircuitLowerBounds.Circuit,
+      PEqualNP.MetaComplexity.FanInTwo C ∧ C.size ≤ 9 ∧
+        ∀ x : Fin 7 → Bool,
+          C.eval (List.ofFn x) =
+            Nat.testBit 340282366920938458759381685141887778816 (PEqualNP.MetaComplexity.tableIndex x) :=
   PEqualNP.Outside.L_meta_115519.main
